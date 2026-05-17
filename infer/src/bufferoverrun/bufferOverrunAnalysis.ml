@@ -335,6 +335,8 @@ module TransferFunctions = struct
         let {BoUtils.ReplaceCallee.pname= callee_pname; args; is_args_ref} =
           BoUtils.ReplaceCallee.replace_make_shared tenv get_formals callee_pname args
         in
+        let replace_callee = (Procname.patterns_match [Str.regexp "*copy_and_verify*"] callee_pname) in
+        print_endline (if replace_callee then "Replace callee" else "noe");
         match (get_summary callee_pname, get_formals callee_pname) with
         | Some callee_exit_mem, Some callee_formals ->
             instantiate_mem ~is_args_ref integer_type_widths id callee_formals callee_pname args
