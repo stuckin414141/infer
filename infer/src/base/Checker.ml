@@ -37,6 +37,7 @@ type t =
   | ScopeLeakage
   | SelfInBlock
   | Starvation
+  | AutoSan
   | Topl
 [@@deriving compare, equal, enumerate]
 
@@ -395,6 +396,17 @@ let config_unsafe checker =
       ; cli_flags= Some {deprecated= []; show_in_help= true}
       ; enabled_by_default= false
       ; activates= [] }
+    | AutoSan ->
+        {
+            id = "AutoSan";
+            kind = UserFacing {title = "Autosan Reporter"; markdown_body = ""};
+            support = mk_support_func ();
+            short_documentation=
+            "Reports all information necessary to rewrite sandbox_invoke";
+            cli_flags = None;
+            enabled_by_default = false;
+            activates = []
+        }
 
 
 let sanity_check config =

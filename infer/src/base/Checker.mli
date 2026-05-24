@@ -36,6 +36,7 @@ type t =
   | ScopeLeakage
   | SelfInBlock
   | Starvation
+  | AutoSan
   | Topl
 [@@deriving equal, enumerate]
 
