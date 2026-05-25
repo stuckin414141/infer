@@ -228,10 +228,8 @@ let all_checkers =
          let clang_validator = intraprocedural (SilValidation.checker Language.Clang) in
          let erlang_validator = intraprocedural (SilValidation.checker Language.Erlang) in
          [(java_validator, Java); (clang_validator, Clang); (erlang_validator, Erlang)] ) } 
-  ; {
-         checker = AutoSan
-         ; callbacks = [(intraprocedural Autosan.checker, Clang)]
-  }       
+  ; { checker= AutoSan
+    ; callbacks= [(interprocedural Payloads.Fields.autosan Autosan.checker, Clang)] }
   ]
 
 

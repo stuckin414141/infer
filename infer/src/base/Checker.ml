@@ -398,12 +398,12 @@ let config_unsafe checker =
       ; activates= [] }
     | AutoSan ->
         {
-            id = "AutoSan";
+            id = "autosan";
             kind = UserFacing {title = "Autosan Reporter"; markdown_body = ""};
             support = mk_support_func ();
             short_documentation=
             "Reports all information necessary to rewrite sandbox_invoke";
-            cli_flags = None;
+            cli_flags = Some {deprecated= []; show_in_help= true};
             enabled_by_default = false;
             activates = []
         }

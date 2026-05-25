@@ -26,7 +26,8 @@ type t =
   ; siof: SiofDomain.Summary.t SafeLazy.t option
   ; lineage: Lineage.Summary.t SafeLazy.t option
   ; lineage_shape: LineageShape.Summary.t SafeLazy.t option
-  ; starvation: StarvationDomain.summary SafeLazy.t option }
+  ; starvation: StarvationDomain.summary SafeLazy.t option
+  ; autosan: Autosan.domain SafeLazy.t option }
 [@@deriving fields]
 
 let yojson_of_t {pulse} =
@@ -75,6 +76,7 @@ let all_fields =
     ~lineage:(fun f -> mk f Lineage Lineage.Summary.pp)
     ~lineage_shape:(fun f -> mk f LineageShape LineageShape.Summary.pp)
     ~starvation:(fun f -> mk f Starvation StarvationDomain.pp_summary)
+    ~autosan:(fun f -> mk f AutoSan Autosan.pp_domain)
   (* sorted to help serialization, see {!SQLite.serialize} below *)
   |> List.sort ~compare:(fun (F {payload_id= payload_id1}) (F {payload_id= payload_id2}) ->
          Int.compare
@@ -118,7 +120,8 @@ let empty =
   ; siof= None
   ; lineage= None
   ; lineage_shape= None
-  ; starvation= None }
+  ; starvation= None
+  ; autosan= None }
 
 
 (* Force lazy payloads and allow marshalling of the resulting value *)
@@ -139,7 +142,8 @@ let freeze t =
        ; siof
        ; lineage
        ; lineage_shape
-       ; starvation }
+       ; starvation
+       ; autosan }
        [@warning "+missing-record-field-pattern"] ) =
     t
   in
@@ -161,6 +165,7 @@ let freeze t =
   freeze lineage ;
   freeze lineage_shape ;
   freeze starvation ;
+  freeze autosan ;
   ()
 
 
@@ -260,6 +265,7 @@ module SQLite = struct
       ~lab_resource_leaks:data_of_sqlite_column ~scope_leakage:data_of_sqlite_column
       ~siof:data_of_sqlite_column ~lineage:data_of_sqlite_column
       ~lineage_shape:data_of_sqlite_column ~starvation:data_of_sqlite_column
+      ~autosan:data_of_sqlite_column
 
 
   let eager_load stmt ~first_column = (make_eager first_column |> fst) stmt
@@ -314,5 +320,6 @@ module SQLite = struct
     ; siof= load ~proc_uid SIOF
     ; lineage= load ~proc_uid Lineage
     ; lineage_shape= load ~proc_uid LineageShape
-    ; starvation= load ~proc_uid Starvation }
+    ; starvation= load ~proc_uid Starvation
+    ; autosan= load ~proc_uid AutoSan }
 end
